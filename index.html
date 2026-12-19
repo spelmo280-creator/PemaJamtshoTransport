@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%232f855a%22/><text x=%2232%22 y=%2244%22 text-anchor=%22middle%22 font-size=%2238%22 fill=%22white%22>♞</text></svg>" />
+  <title>Pema Jamtsho Transport</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --green: #2f855a;
+      --paper: #f8fafc;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --booked: #fca5a5;
+      --available: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.07), transparent 24rem),
+        linear-gradient(135deg, #f8fafc 0%, #eef5ff 100%);
+    }
+
+    .topbar {
+      height: 70px;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(20px, 5vw, 72px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--green);
+      box-shadow: 0 8px 18px rgba(47, 133, 90, 0.18);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .top-actions button {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .top-actions button:hover { color: var(--blue); }
+
+    .secure {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    main {
+      width: min(1120px, calc(100% - 40px));
+      margin: 42px auto 64px;
+    }
+
+    .page-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0 0 5px;
+      font-size: clamp(26px, 3vw, 38px);
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+      color: var(--navy);
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .step-pill {
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-radius: 999px;
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.75fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.07);
+    }
+
+    .booking-form {
+      padding: 24px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 16px;
+      font-size: 16px;
+      color: var(--navy);
+    }
+
+    .step {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: inline-grid;
+      place-items: center;
+      background: var(--blue);
+      color: #fff;
+      font-size: 13px;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    label {
+      color: #334155;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    input, select {
+      width: 100%;
+      height: 48px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      padding: 0 13px;
+      font: inherit;
+      outline: none;
+      transition: border-color 160ms, box-shadow 160ms;
+    }
+
+    input:focus, select:focus {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.11);
+    }
+
+    .off-notice {
+      min-height: 18px;
+      grid-column: 1 / -1;
+      color: #b45309;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .legend {
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin: 4px 0 14px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .legend span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .box {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .bus-cabin {
+      border: 1px solid #cbd5e1;
+      background: linear-gradient(180deg, #f8fafc, #fff);
+      border-radius: 20px;
+      padding: 18px 22px 22px;
+    }
+
+    .driver {
+      width: 100%;
+      text-align: right;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 0 8px 12px 0;
+      border-bottom: 1px dashed #cbd5e1;
+      margin-bottom: 16px;
+    }
+
+    .seat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 54px);
+      justify-content: center;
+      column-gap: 14px;
+      row-gap: 12px;
+    }
+
+    .seat-grid .aisle-gap {
+      grid-column: 3;
+    }
+
+    .seat {
+      height: 48px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px 9px 12px 12px;
+      background: var(--available);
+      color: #475569;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: inset 0 -4px 0 rgba(15, 23, 42, 0.05);
+      transition: transform 140ms, background 140ms, color 140ms;
+    }
+
+    .seat:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #93c5fd;
+    }
+
+    .seat.selected {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue-dark);
+      box-shadow: 0 7px 14px rgba(37, 99, 235, 0.22);
+    }
+
+    .seat.booked {
+      background: var(--booked);
+      color: #991b1b;
+      border-color: #f87171;
+      cursor: not-allowed;
+    }
+
+    .summary-card {
+      padding: 22px;
+      position: sticky;
+      top: 22px;
+    }
+
+    .route-summary {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+    }
+
+    .route-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 12px 0 8px;
+      font-weight: 900;
+      color: var(--navy);
+    }
+
+    .route-arrow {
+      color: var(--blue);
+      flex: 1;
+      text-align: center;
+    }
+
+    .trip-meta {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .summary {
+      display: grid;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .summary-row strong {
+      color: var(--navy);
+    }
+
+    .total-row {
+      border-top: 1px solid var(--line);
+      margin-top: 4px;
+      padding-top: 16px;
+      font-size: 16px;
+    }
+
+    .total-row strong {
+      color: var(--green);
+      font-size: 22px;
+    }
+
+    .primary {
+      width: 100%;
+      height: 52px;
+      margin-top: 20px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--blue);
+      color: #fff;
+      font: inherit;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 12px 20px rgba(37, 99, 235, 0.18);
+      transition: background 160ms, transform 160ms;
+    }
+
+    .primary:hover {
+      background: var(--blue-dark);
+      transform: translateY(-1px);
+    }
+
+    .status {
+      min-height: 18px;
+      margin-top: 10px;
+      text-align: center;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .ticket {
+      margin-top: 12px;
+      border-radius: 12px;
+      background: #f0fdf4;
+      color: #166534;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow: hidden;
+    }
+
+    .ticket:empty { display: none; }
+
+    .ticket-inner {
+      padding: 14px;
+      border: 1px dashed #86efac;
+      border-radius: 12px;
+    }
+
+    .ticket strong { color: #14532d; }
+
+    .admin-view {
+      display: none;
+    }
+
+    .admin-view.active { display: block; }
+
+    .booking-view.hidden { display: none; }
+
+    .admin-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .stat-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-card strong {
+      display: block;
+      margin-top: 5px;
+      color: var(--navy);
+      font-size: 24px;
+    }
+
+    .admin-filters {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .admin-filters .field { min-width: 0; }
+
+    .clear-filters {
+      height: 48px;
+      border: 0;
+      border-radius: 10px;
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .clear-filters:hover { background: #e2e8f0; }
+
+    .table-card { overflow: hidden; }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+      font-size: 13px;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #334155;
+    }
+
+    tbody tr:last-child td { border-bottom: 0; }
+
+    td.number, th.number { text-align: right; }
+    td.center, th.center { text-align: center; }
+
+    .cancel-button {
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      background: #fff1f2;
+      color: #be123c;
+      padding: 7px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .empty-row {
+      padding: 36px 14px !important;
+      text-align: center;
+      color: #94a3b8 !important;
+    }
+
+    .delete-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(4px);
+    }
+
+    .delete-modal.open { display: flex; }
+
+    .delete-modal-card {
+      width: min(390px, 100%);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+      padding: 22px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .modal-actions button {
+      height: 38px;
+      border: 0;
+      border-radius: 9px;
+      padding: 0 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .keep-button { background: #f1f5f9; color: #475569; }
+    .confirm-delete { background: #e11d48; color: #fff; }
+
+    @media (max-width: 860px) {
+      main { width: min(680px, calc(100% - 28px)); margin-top: 28px; }
+      .layout { grid-template-columns: 1fr; }
+      .summary-card { position: static; }
+      .admin-filters { grid-template-columns: 1fr 1fr; }
+      .admin-filters .clear-filters { width: 100%; }
+      .admin-stats { grid-template-columns: 1fr 1fr 1fr; }
+    }
+
+    @media (max-width: 540px) {
+      .topbar { height: 62px; }
+      .top-actions { display: none; }
+      .page-heading { align-items: start; }
+      .step-pill { display: none; }
+      .booking-form, .summary-card { padding: 18px; }
+      .field-grid { grid-template-columns: 1fr; }
+      .seat-grid { grid-template-columns: repeat(4, 48px); column-gap: 9px; }
+      .seat { height: 44px; }
+      .legend { justify-content: flex-start; }
+      .admin-filters { grid-template-columns: 1fr; }
+      .admin-stats { grid-template-columns: 1fr; }
+      .admin-heading { align-items: start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">♞</span>
+      <span>Pema Jamtsho Transport</span>
+    </div>
+    <div class="top-actions">
+      <span class="secure">◉ &nbsp; Secure Booking</span>
+      <span>My Tickets</span>
+      <button type="button" onclick="showAdmin()">Admin</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="bookingView" class="booking-view">
+      <div class="page-heading">
+        <div>
+          <h1>Book your bus ticket</h1>
+          <p class="subtitle">Choose your route and preferred seat</p>
+        </div>
+        <div class="step-pill">Step 2 of 3</div>
+      </div>
+
+      <div class="layout">
+        <section class="card booking-form">
+        <h2 class="section-heading"><span class="step">1</span> Journey details</h2>
+        <div class="field-grid">
+          <div class="field">
+            <label for="route">Route &amp; Fare (Nu.)</label>
+            <select id="route" onchange="renderSeats()"></select>
+          </div>
+          <div class="off-notice" id="offNotice"></div>
+        </div>
+
+        <h2 class="section-heading"><span class="step">2</span> Passenger information</h2>
+        <div class="field-grid">
+          <div class="field">
+            <label for="passengerName">Passenger Full Name</label>
+            <input type="text" id="passengerName" placeholder="e.g., Dorji Wangchuk" />
+          </div>
+          <div class="field">
+            <label for="passengerPhone">Mobile Number</label>
+            <input type="tel" id="passengerPhone" placeholder="e.g., 17XXXXXX" />
+          </div>
+        </div>
+
+        <h2 class="section-heading"><span class="step">3</span> Select seat</h2>
+        <div class="legend">
+          <span><i class="box" style="background:#e5e7eb"></i>Available</span>
+          <span><i class="box" style="background:#2563eb"></i>Selected</span>
+          <span><i class="box" style="background:#fca5a5"></i>Booked</span>
+        </div>
+
+        <div class="bus-cabin">
+          <div class="driver">Driver Front ↑</div>
+          <div class="seat-grid" id="seatGrid"></div>
+        </div>
+        </section>
+
+        <aside class="card summary-card">
+        <div class="route-summary">
+          <div class="section-heading" style="margin:0 0 4px">Trip summary</div>
+          <div class="route-line">
+            <span id="fromCity">Gelephu</span>
+            <span class="route-arrow">→</span>
+            <span id="toCity">Samdrup Jongkhar</span>
+          </div>
+          <div class="trip-meta">Today · 8:30 AM</div>
+        </div>
+
+        <div class="summary" id="summary">
+          <div class="summary-row">
+            <span>Selected Seats</span>
+            <strong id="seatCount">None</strong>
+          </div>
+          <div class="summary-row total-row">
+            <span>Total Fare</span>
+            <strong id="totalFare">Nu. 0</strong>
+          </div>
+        </div>
+
+        <button class="primary" type="button" onclick="confirmBooking()">Confirm &amp; Generate E-Ticket</button>
+        <div class="status" id="syncStatus"></div>
+        <div class="ticket" id="ticketBox"></div>
+        </aside>
+      </div>
+    </div>
+
+    <div id="adminView" class="admin-view">
+      <div class="admin-heading">
+        <div>
+          <h1>Admin Dashboard</h1>
+          <p class="subtitle">Manage passenger bookings and cancellations</p>
+        </div>
+        <button type="button" class="clear-filters" style="height:40px;padding:0 14px" onclick="showBooking()">Back to Booking</button>
+      </div>
+
+      <div class="admin-stats">
+        <div class="stat-card"><span>Total bookings</span><strong id="totalBookings">0</strong></div>
+        <div class="stat-card"><span>Total seats</span><strong id="totalSeats">0</strong></div>
+        <div class="stat-card"><span>Total revenue</span><strong id="totalRevenue">Nu. 0</strong></div>
+      </div>
+
+      <div class="card admin-filters">
+        <div class="field">
+          <label for="adminSearch">Search booking</label>
+          <input id="adminSearch" type="search" placeholder="Reference, passenger or phone" oninput="renderAdminTable()" />
+        </div>
+        <div class="field">
+          <label for="adminRouteFilter">Route</label>
+          <select id="adminRouteFilter" onchange="renderAdminTable()">
+            <option value="">All routes</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="adminDateFilter">Travel date</label>
+          <input id="adminDateFilter" type="date" onchange="renderAdminTable()" />
+        </div>
+        <div>
+          <button type="button" onclick="clearAdminFilters()" class="clear-filters">Clear Filters</button>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Booking Ref</th>
+                <th>Passenger</th>
+                <th>Phone</th>
+                <th>Route</th>
+                <th>Bus</th>
+                <th>Travel Date</th>
+                <th>Seats</th>
+                <th class="number">Fare</th>
+                <th class="center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody">
+              <tr><td colspan="9" class="empty-row">Loading bookings...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="deleteModal" class="delete-modal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="delete-modal-card">
+      <div style="display:flex;align-items:flex-start;gap:12px">
+        <div style="width:40px;height:40px;border-radius:50%;background:#ffe4e6;color:#e11d48;display:grid;place-items:center;flex-shrink:0">
+          &#128465;
+        </div>
+        <div>
+          <h3 id="deleteModalTitle" style="margin:0;font-size:16px;color:#0f172a">Cancel Booking?</h3>
+          <p id="deleteModalText" style="margin:5px 0 0;font-size:12px;color:#64748b">This will remove the booking and free up the reserved seats immediately.</p>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="keep-button" onclick="closeDeleteModal()">Keep Booking</button>
+        <button type="button" id="confirmDeleteBtn" class="confirm-delete" onclick="executeDeleteBooking()">Yes, Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const routes = [
+      { id: "gelephu-samdrup-jongkhar", from: "Gelephu", to: "Samdrup Jongkhar", fare: 535, off: "No seats booked" }
+    ];
+
+    const seatCount = 20;
+    let selectedSeats = [];
+    let pendingDeleteReference = null;
+    let bookings = loadBookings();
+
+    const routeSelect = document.getElementById("route");
+    const seatGrid = document.getElementById("seatGrid");
+
+    routes.forEach((route) => {
+      const option = document.createElement("option");
+      option.value = route.id;
+      option.textContent = `${route.from} → ${route.to} — Nu. ${route.fare}`;
+      routeSelect.appendChild(option);
+    });
+
+    const adminRouteFilter = document.getElementById("adminRouteFilter");
+    routes.forEach((route) => {
+      const option = document.createElement("option");
+      option.value = route.id;
+      option.textContent = `${route.from} → ${route.to}`;
+      adminRouteFilter.appendChild(option);
+    });
+
+    function renderSeats() {
+      selectedSeats = [];
+      const route = routes.find((item) => item.id === routeSelect.value);
+      document.getElementById("fromCity").textContent = route.from;
+      document.getElementById("toCity").textContent = route.to;
+      document.getElementById("offNotice").textContent = route.off;
+      document.getElementById("ticketBox").innerHTML = "";
+      document.getElementById("syncStatus").textContent = "";
+
+      const bookedOffsets = {
+        "gelephu-samdrup-jongkhar": []
+      }[route.id];
+
+      seatGrid.innerHTML = "";
+      for (let index = 1; index <= seatCount; index++) {
+        if (index === 3 || index === 7 || index === 11 || index === 15 || index === 19) {
+          const aisle = document.createElement("span");
+          aisle.className = "aisle-gap";
+          aisle.setAttribute("aria-hidden", "true");
+        }
+
+        const seat = document.createElement("button");
+        seat.type = "button";
+        seat.className = "seat";
+        seat.textContent = String(index).padStart(2, "0");
+        if (bookedOffsets.includes(index)) {
+          seat.classList.add("booked");
+          seat.disabled = true;
+          seat.setAttribute("aria-label", `Seat ${index}, booked`);
+        } else {
+          seat.setAttribute("aria-label", `Seat ${index}, available`);
+          seat.addEventListener("click", () => toggleSeat(index, seat));
+        }
+        seatGrid.appendChild(seat);
+      }
+      updateSummary();
+    }
+
+    function toggleSeat(index, seatElement) {
+      const seatIndex = selectedSeats.indexOf(index);
+      if (seatIndex >= 0) {
+        selectedSeats.splice(seatIndex, 1);
+        seatElement.classList.remove("selected");
+        seatElement.setAttribute("aria-label", `Seat ${index}, available`);
+      } else {
+        selectedSeats.push(index);
+        seatElement.classList.add("selected");
+        seatElement.setAttribute("aria-label", `Seat ${index}, selected`);
+      }
+      selectedSeats.sort((a, b) => a - b);
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const route = routes.find((item) => item.id === routeSelect.value);
+      document.getElementById("seatCount").textContent =
+        selectedSeats.length ? selectedSeats.map((seat) => String(seat).padStart(2, "0")).join(", ") : "None";
+      document.getElementById("totalFare").textContent =
+        `Nu. ${route ? route.fare * selectedSeats.length : 0}`;
+    }
+
+    function confirmBooking() {
+      const name = document.getElementById("passengerName").value.trim();
+      const phone = document.getElementById("passengerPhone").value.trim();
+      const status = document.getElementById("syncStatus");
+      const ticketBox = document.getElementById("ticketBox");
+
+      if (!name) {
+        status.style.color = "#dc2626";
+        status.textContent = "Please enter the passenger name.";
+        document.getElementById("passengerName").focus();
+        return;
+      }
+      if (!phone) {
+        status.style.color = "#dc2626";
+        status.textContent = "Please enter a mobile number.";
+        document.getElementById("passengerPhone").focus();
+        return;
+      }
+      if (!selectedSeats.length) {
+        status.style.color = "#dc2626";
+        status.textContent = "Please select at least one seat.";
+        return;
+      }
+
+      const route = routes.find((item) => item.id === routeSelect.value);
+      const ticketNumber = `PJT-${Date.now().toString().slice(-7)}`;
+      const fare = route.fare * selectedSeats.length;
+      const today = new Date();
+      const travelDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+      bookings.unshift({
+        reference: ticketNumber,
+        passenger: name,
+        phone,
+        routeId: route.id,
+        route: `${route.from} → ${route.to}`,
+        bus: "Pema Jamtsho 01",
+        travelDate,
+        seats: [...selectedSeats],
+        fare
+      });
+      saveBookings();
+      status.style.color = "#166534";
+      status.textContent = "Booking confirmed";
+      ticketBox.innerHTML = `
+        <div class="ticket-inner">
+          <strong>E-Ticket ${ticketNumber}</strong><br>
+          Passenger: ${escapeHtml(name)}<br>
+          Route: ${route.from} → ${route.to}<br>
+          Seats: ${selectedSeats.map((seat) => String(seat).padStart(2, "0")).join(", ")}<br>
+          Total: <strong>Nu. ${fare}</strong>
+        </div>`;
+    }
+
+    function loadBookings() {
+      try {
+        return JSON.parse(localStorage.getItem("pemaJamtshoBookings")) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveBookings() {
+      localStorage.setItem("pemaJamtshoBookings", JSON.stringify(bookings));
+    }
+
+    function showAdmin() {
+      document.getElementById("bookingView").classList.add("hidden");
+      document.getElementById("adminView").classList.add("active");
+      renderAdminTable();
+    }
+
+    function showBooking() {
+      document.getElementById("adminView").classList.remove("active");
+      document.getElementById("bookingView").classList.remove("hidden");
+    }
+
+    function clearAdminFilters() {
+      document.getElementById("adminSearch").value = "";
+      document.getElementById("adminRouteFilter").value = "";
+      document.getElementById("adminDateFilter").value = "";
+      renderAdminTable();
+    }
+
+    function renderAdminTable() {
+      const search = document.getElementById("adminSearch").value.trim().toLowerCase();
+      const routeId = document.getElementById("adminRouteFilter").value;
+      const travelDate = document.getElementById("adminDateFilter").value;
+      const body = document.getElementById("adminTableBody");
+
+      const filtered = bookings.filter((booking) => {
+        const matchesSearch = !search ||
+          booking.reference.toLowerCase().includes(search) ||
+          booking.passenger.toLowerCase().includes(search) ||
+          booking.phone.includes(search);
+        const matchesRoute = !routeId || booking.routeId === routeId;
+        const matchesDate = !travelDate || booking.travelDate === travelDate;
+        return matchesSearch && matchesRoute && matchesDate;
+      });
+
+      const seatCountTotal = filtered.reduce((sum, booking) => sum + booking.seats.length, 0);
+      const fareTotal = filtered.reduce((sum, booking) => sum + booking.fare, 0);
+      document.getElementById("totalBookings").textContent = filtered.length;
+      document.getElementById("totalSeats").textContent = seatCountTotal;
+      document.getElementById("totalRevenue").textContent = `Nu. ${fareTotal}`;
+
+      if (!filtered.length) {
+        body.innerHTML = `<tr><td colspan="9" class="empty-row">No bookings found.</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = filtered.map((booking) => `
+        <tr>
+          <td><strong>${escapeHtml(booking.reference)}</strong></td>
+          <td>${escapeHtml(booking.passenger)}</td>
+          <td>${escapeHtml(booking.phone)}</td>
+          <td>${escapeHtml(booking.route)}</td>
+          <td>${escapeHtml(booking.bus)}</td>
+          <td>${escapeHtml(booking.travelDate)}</td>
+          <td>${booking.seats.map((seat) => String(seat).padStart(2, "0")).join(", ")}</td>
+          <td class="number"><strong>Nu. ${booking.fare}</strong></td>
+          <td class="center">
+            <button type="button" class="cancel-button" onclick="openDeleteModal('${escapeHtml(booking.reference)}')">Cancel</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function openDeleteModal(reference) {
+      pendingDeleteReference = reference;
+      const booking = bookings.find((item) => item.reference === reference);
+      if (booking) {
+        document.getElementById("deleteModalText").textContent =
+          `This will cancel ${booking.passenger}'s booking (${booking.reference}) and free seats ${booking.seats.join(", ")}.`;
+      }
+      document.getElementById("deleteModal").classList.add("open");
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteReference = null;
+      document.getElementById("deleteModal").classList.remove("open");
+    }
+
+    function executeDeleteBooking() {
+      if (!pendingDeleteReference) return;
+      bookings = bookings.filter((booking) => booking.reference !== pendingDeleteReference);
+      saveBookings();
+      closeDeleteModal();
+      renderAdminTable();
+    }
+
+    function escapeHtml(value) {
+      return value.replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[character]);
+    }
+
+    renderSeats();
+  </script>
+</body>
+</html>
