@@ -756,7 +756,16 @@
 
   <script>
     const routes = [
-      { id: "gelephu-samdrup-jongkhar", from: "Gelephu", to: "Samdrup Jongkhar", fare: 535, off: "No seats booked" }
+      { id: "gelephu-samdrup-jongkhar", from: "Gelephu", to: "Samdrup Jongkhar", fare: 535, off: "No seats booked" },
+      { id: "samdrup-jongkhar-gelephu", from: "Samdrup Jongkhar", to: "Gelephu", fare: 535, off: "No seats booked" },
+      { id: "phuentsholing-bangtar", from: "Phuentsholing", to: "Bangtar", fare: 930, off: "No seats booked" },
+      { id: "bangtar-phuentsholing", from: "Bangtar", to: "Phuentsholing", fare: 780, off: "No seats booked" },
+      { id: "samdrup-jongkhar-t-kangse", from: "Samdrup Jongkhar", to: "T/Kangse", fare: 473, off: "No seats booked" },
+      { id: "samdrup-jongkhar-rangjung", from: "Samdrup Jongkhar", to: "Rangjung", fare: 448, off: "No seats booked" },
+      { id: "samdrup-jongkhar-mongar", from: "Samdrup Jongkhar", to: "Mongar", fare: 551, off: "No seats booked" },
+      { id: "samdrup-jongkhar-bangtar", from: "Samdrup Jongkhar", to: "Bangtar", fare: 231, off: "No seats booked" },
+      { id: "bangtar-gelephu", from: "Bangtar", to: "Gelephu", fare: 790, off: "No seats booked" },
+      { id: "samdrup-jongkhar-t-gang", from: "Samdrup Jongkhar", to: "T/Gang", fare: 400, off: "No seats booked" }
     ];
 
     const seatCount = 20;
@@ -791,9 +800,7 @@
       document.getElementById("ticketBox").innerHTML = "";
       document.getElementById("syncStatus").textContent = "";
 
-      const bookedOffsets = {
-        "gelephu-samdrup-jongkhar": []
-      }[route.id];
+      const bookedOffsets = [];
 
       seatGrid.innerHTML = "";
       for (let index = 1; index <= seatCount; index++) {
