@@ -768,7 +768,7 @@
       { id: "samdrup-jongkhar-t-gang", from: "Samdrup Jongkhar", to: "T/Gang", fare: 400, off: "No seats booked" }
     ];
 
-    const seatCount = 20;
+    const seatCount = 32;
     let selectedSeats = [];
     let pendingDeleteReference = null;
     let bookings = loadBookings();
@@ -800,16 +800,12 @@
       document.getElementById("ticketBox").innerHTML = "";
       document.getElementById("syncStatus").textContent = "";
 
-      const bookedOffsets = [];
+      const bookedOffsets = bookings
+        .filter((booking) => booking.routeId === routeSelect.value)
+        .flatMap((booking) => booking.seats);
 
       seatGrid.innerHTML = "";
       for (let index = 1; index <= seatCount; index++) {
-        if (index === 3 || index === 7 || index === 11 || index === 15 || index === 19) {
-          const aisle = document.createElement("span");
-          aisle.className = "aisle-gap";
-          aisle.setAttribute("aria-hidden", "true");
-        }
-
         const seat = document.createElement("button");
         seat.type = "button";
         seat.className = "seat";
@@ -891,6 +887,7 @@
         fare
       });
       saveBookings();
+      const confirmedSeats = [...selectedSeats];
       status.style.color = "#166534";
       status.textContent = "Booking confirmed";
       ticketBox.innerHTML = `
@@ -898,9 +895,21 @@
           <strong>E-Ticket ${ticketNumber}</strong><br>
           Passenger: ${escapeHtml(name)}<br>
           Route: ${route.from} → ${route.to}<br>
-          Seats: ${selectedSeats.map((seat) => String(seat).padStart(2, "0")).join(", ")}<br>
+          Seats: ${confirmedSeats.map((seat) => String(seat).padStart(2, "0")).join(", ")}<br>
           Total: <strong>Nu. ${fare}</strong>
         </div>`;
+      confirmedSeats.forEach((seatNumber) => {
+        const seatElement = Array.from(seatGrid.querySelectorAll(".seat"))
+          .find((element) => element.textContent === String(seatNumber).padStart(2, "0"));
+        if (seatElement) {
+          seatElement.classList.remove("selected");
+          seatElement.classList.add("booked");
+          seatElement.disabled = true;
+          seatElement.setAttribute("aria-label", `Seat ${seatNumber}, booked`);
+        }
+      });
+      selectedSeats = [];
+      updateSummary();
     }
 
     function loadBookings() {
