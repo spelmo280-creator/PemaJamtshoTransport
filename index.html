@@ -398,6 +398,49 @@
       font-size: 22px;
     }
 
+    .payment-box {
+      margin-top: 18px;
+      padding: 15px;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      background: #f0fdf4;
+    }
+
+    .payment-box h3 {
+      margin: 0 0 8px;
+      color: #14532d;
+      font-size: 14px;
+    }
+
+    .payment-account {
+      margin: 0 0 10px;
+      font-size: 14px;
+    }
+
+    .payment-warning {
+      margin: 0 0 12px;
+      color: #475569;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .payment-confirmation {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      color: #1e293b;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .payment-confirmation input {
+      width: 17px;
+      height: 17px;
+      flex: 0 0 auto;
+      margin: 0;
+    }
+
     .primary {
       width: 100%;
       height: 52px;
@@ -725,7 +768,17 @@
           </div>
         </div>
 
-        <button class="primary" type="button" onclick="confirmBooking()">Confirm &amp; Generate E-Ticket</button>
+        <div class="payment-box">
+          <h3>Transfer payment before booking</h3>
+          <p class="payment-account">Account number: <strong>777815698</strong></p>
+          <p class="payment-warning">Transfer the full fare shown above. This website cannot check bank transfers; tickets are issued based on your confirmation and payment is not automatically verified.</p>
+          <label class="payment-confirmation" for="paymentConfirmed">
+            <input type="checkbox" id="paymentConfirmed" />
+            <span>I have transferred the full fare to this account. I understand this is self-reported and may be checked separately.</span>
+          </label>
+        </div>
+
+        <button class="primary" type="button" onclick="confirmBooking()">Confirm Payment &amp; Generate E-Ticket</button>
         <div class="status" id="syncStatus"></div>
         <div class="ticket" id="ticketBox"></div>
         </aside>
@@ -925,6 +978,7 @@
 
     function renderSeats() {
       selectedSeats = [];
+      document.getElementById("paymentConfirmed").checked = false;
       const route = routes.find((item) => item.id === routeSelect.value);
       document.getElementById("fromCity").textContent = route.from;
       document.getElementById("toCity").textContent = route.to;
@@ -962,6 +1016,7 @@
     }
 
     function toggleSeat(index, seatElement) {
+      document.getElementById("paymentConfirmed").checked = false;
       const seatIndex = selectedSeats.indexOf(index);
       if (seatIndex >= 0) {
         selectedSeats.splice(seatIndex, 1);
@@ -1021,6 +1076,12 @@
         status.textContent = "Please select at least one seat.";
         return;
       }
+      if (!document.getElementById("paymentConfirmed").checked) {
+        status.style.color = "#dc2626";
+        status.textContent = "Please transfer the full fare to account 777815698, then confirm the transfer.";
+        document.getElementById("paymentConfirmed").focus();
+        return;
+      }
 
       const ticketNumber = `PJT-${Date.now().toString().slice(-7)}`;
       const fare = route.fare * selectedSeats.length;
@@ -1034,7 +1095,8 @@
         bus: "Pema Jamtsho 01",
         travelDate,
         seats: [...selectedSeats],
-        fare
+        fare,
+        paymentStatus: "self-reported"
       });
       saveBookings();
       const confirmedSeats = [...selectedSeats];
@@ -1047,6 +1109,7 @@
           Route: ${route.from} → ${route.to}<br>
           Travel Date: ${travelDate}<br>
           Seats: ${confirmedSeats.map((seat) => String(seat).padStart(2, "0")).join(", ")}<br>
+          Payment: Passenger confirmed transfer (not automatically verified)<br>
           Total: <strong>Nu. ${fare}</strong>
         </div>`;
       confirmedSeats.forEach((seatNumber) => {
