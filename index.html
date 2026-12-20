@@ -622,6 +622,10 @@
             <label for="route">Route &amp; Fare (Nu.)</label>
             <select id="route" onchange="renderSeats()"></select>
           </div>
+          <div class="field">
+            <label for="travelDate">Travel Date</label>
+            <input type="date" id="travelDate" onchange="renderSeats()" />
+          </div>
           <div class="off-notice" id="offNotice"></div>
         </div>
 
@@ -659,7 +663,7 @@
             <span class="route-arrow">→</span>
             <span id="toCity">Samdrup Jongkhar</span>
           </div>
-          <div class="trip-meta">Today · 8:30 AM</div>
+          <div class="trip-meta" id="tripMeta">Today · 8:30 AM</div>
         </div>
 
         <div class="summary" id="summary">
@@ -765,11 +769,15 @@
       { id: "phuentsholing-bangtar", from: "Phuentsholing", to: "Bangtar", fare: 930, off: "No seats booked" },
       { id: "bangtar-phuentsholing", from: "Bangtar", to: "Phuentsholing", fare: 780, off: "No seats booked" },
       { id: "samdrup-jongkhar-t-kangse", from: "Samdrup Jongkhar", to: "T/Kangse", fare: 473, off: "No seats booked" },
+      { id: "t-kangse-samdrup-jongkhar", from: "T/Kangse", to: "Samdrup Jongkhar", fare: 473, off: "No seats booked" },
+      { id: "rangjung-samdrup-jongkhar", from: "Rangjung", to: "Samdrup Jongkhar", fare: 448, off: "No seats booked" },
       { id: "samdrup-jongkhar-rangjung", from: "Samdrup Jongkhar", to: "Rangjung", fare: 448, off: "No seats booked" },
+      { id: "mongar-samdrup-jongkhar", from: "Mongar", to: "Samdrup Jongkhar", fare: 551, off: "No seats booked" },
       { id: "samdrup-jongkhar-mongar", from: "Samdrup Jongkhar", to: "Mongar", fare: 551, off: "No seats booked" },
       { id: "samdrup-jongkhar-bangtar", from: "Samdrup Jongkhar", to: "Bangtar", fare: 231, off: "No seats booked" },
       { id: "bangtar-gelephu", from: "Bangtar", to: "Gelephu", fare: 790, off: "No seats booked" },
-      { id: "samdrup-jongkhar-t-gang", from: "Samdrup Jongkhar", to: "T/Gang", fare: 400, off: "No seats booked" }
+      { id: "samdrup-jongkhar-t-gang", from: "Samdrup Jongkhar", to: "T/Gang", fare: 400, off: "No seats booked" },
+      { id: "t-gang-samdrup-jongkhar", from: "T/Gang", to: "Samdrup Jongkhar", fare: 400, off: "No seats booked" }
     ];
 
     const seatCount = 32;
@@ -779,6 +787,15 @@
 
     const routeSelect = document.getElementById("route");
     const seatGrid = document.getElementById("seatGrid");
+    const travelDateInput = document.getElementById("travelDate");
+
+    function getTodayValue() {
+      const today = new Date();
+      return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    }
+
+    travelDateInput.min = getTodayValue();
+    travelDateInput.value = getTodayValue();
 
     routes.forEach((route) => {
       const option = document.createElement("option");
@@ -795,17 +812,58 @@
       adminRouteFilter.appendChild(option);
     });
 
+    function getTravelStatus(route, dateValue) {
+      if (!dateValue) return { available: false, message: "Please select a travel date." };
+
+      const date = new Date(`${dateValue}T12:00:00`);
+      if (Number.isNaN(date.getTime())) return { available: false, message: "Please select a valid travel date." };
+      if (dateValue < getTodayValue()) return { available: false, message: "Past travel dates cannot be booked." };
+
+      const day = date.toLocaleDateString("en-US", { weekday: "long" });
+
+      if (route.id === "samdrup-jongkhar-rangjung" || route.id === "samdrup-jongkhar-mongar" ||
+          route.id === "samdrup-jongkhar-t-kangse" || route.id === "samdrup-jongkhar-t-gang") {
+        if (route.id.startsWith("samdrup-jongkhar-rangjung")) {
+          return ["Saturday", "Monday", "Wednesday"].includes(day)
+            ? { available: true, message: "" }
+            : { available: false, message: `Samdrup Jongkhar → Rangjung is off on ${day}.` };
+        }
+        return ["Sunday", "Tuesday", "Thursday"].includes(day)
+          ? { available: true, message: "" }
+          : { available: false, message: `${route.from} → ${route.to} is not scheduled on ${day}.` };
+      }
+
+      if (route.id === "rangjung-samdrup-jongkhar" || route.id === "mongar-samdrup-jongkhar" ||
+          route.id === "t-kangse-samdrup-jongkhar" || route.id === "t-gang-samdrup-jongkhar") {
+        if (route.id === "rangjung-samdrup-jongkhar") {
+          return ["Sunday", "Tuesday", "Thursday"].includes(day)
+            ? { available: true, message: "" }
+            : { available: false, message: `Rangjung → Samdrup Jongkhar is off on ${day}.` };
+        }
+        return ["Monday", "Wednesday", "Friday"].includes(day)
+          ? { available: true, message: "" }
+          : { available: false, message: `${route.from} → ${route.to} is not scheduled on ${day}.` };
+      }
+
+      return { available: true, message: "" };
+    }
+
     function renderSeats() {
       selectedSeats = [];
       const route = routes.find((item) => item.id === routeSelect.value);
       document.getElementById("fromCity").textContent = route.from;
       document.getElementById("toCity").textContent = route.to;
-      document.getElementById("offNotice").textContent = route.off;
+      const status = getTravelStatus(route, travelDateInput.value);
+      document.getElementById("offNotice").textContent =
+        status.available ? route.off : status.message;
       document.getElementById("ticketBox").innerHTML = "";
       document.getElementById("syncStatus").textContent = "";
 
       const bookedOffsets = bookings
-        .filter((booking) => booking.routeId === routeSelect.value)
+        .filter((booking) =>
+          booking.routeId === routeSelect.value &&
+          booking.travelDate === travelDateInput.value
+        )
         .flatMap((booking) => booking.seats);
 
       seatGrid.innerHTML = "";
@@ -814,7 +872,7 @@
         seat.type = "button";
         seat.className = "seat";
         seat.textContent = String(index).padStart(2, "0");
-        if (bookedOffsets.includes(index)) {
+        if (!status.available || bookedOffsets.includes(index)) {
           seat.classList.add("booked");
           seat.disabled = true;
           seat.setAttribute("aria-label", `Seat ${index}, booked`);
@@ -844,6 +902,12 @@
 
     function updateSummary() {
       const route = routes.find((item) => item.id === routeSelect.value);
+      const date = travelDateInput.value
+        ? new Date(`${travelDateInput.value}T12:00:00`)
+        : null;
+      document.getElementById("tripMeta").textContent = date
+        ? `${date.toLocaleDateString("en-US", { weekday: "long", day: "2-digit", month: "short", year: "numeric" })} · 8:30 AM`
+        : "Select travel date";
       document.getElementById("seatCount").textContent =
         selectedSeats.length ? selectedSeats.map((seat) => String(seat).padStart(2, "0")).join(", ") : "None";
       document.getElementById("totalFare").textContent =
@@ -868,17 +932,23 @@
         document.getElementById("passengerPhone").focus();
         return;
       }
+      const route = routes.find((item) => item.id === routeSelect.value);
+      const travelStatus = getTravelStatus(route, travelDateInput.value);
+      if (!travelStatus.available) {
+        status.style.color = "#dc2626";
+        status.textContent = travelStatus.message;
+        travelDateInput.focus();
+        return;
+      }
       if (!selectedSeats.length) {
         status.style.color = "#dc2626";
         status.textContent = "Please select at least one seat.";
         return;
       }
 
-      const route = routes.find((item) => item.id === routeSelect.value);
       const ticketNumber = `PJT-${Date.now().toString().slice(-7)}`;
       const fare = route.fare * selectedSeats.length;
-      const today = new Date();
-      const travelDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+      const travelDate = travelDateInput.value;
       bookings.unshift({
         reference: ticketNumber,
         passenger: name,
@@ -899,6 +969,7 @@
           <strong>E-Ticket ${ticketNumber}</strong><br>
           Passenger: ${escapeHtml(name)}<br>
           Route: ${route.from} → ${route.to}<br>
+          Travel Date: ${travelDate}<br>
           Seats: ${confirmedSeats.map((seat) => String(seat).padStart(2, "0")).join(", ")}<br>
           Total: <strong>Nu. ${fare}</strong>
         </div>`;
@@ -937,6 +1008,7 @@
     function showBooking() {
       document.getElementById("adminView").classList.remove("active");
       document.getElementById("bookingView").classList.remove("hidden");
+      renderSeats();
     }
 
     function clearAdminFilters() {
