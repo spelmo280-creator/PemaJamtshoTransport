@@ -417,6 +417,24 @@
       font-size: 14px;
     }
 
+    .payment-contacts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin: 0 0 12px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .payment-contacts a {
+      color: #1d4ed8;
+      text-decoration: none;
+    }
+
+    .payment-contacts a:hover {
+      text-decoration: underline;
+    }
+
     .payment-warning {
       margin: 0 0 12px;
       color: #475569;
@@ -727,7 +745,7 @@
             <input type="text" id="passengerName" placeholder="e.g., Dorji Wangchuk" />
           </div>
           <div class="field">
-            <label for="passengerPhone">Mobile Number</label>
+            <label for="passengerPhone">Passenger Mobile Number</label>
             <input type="tel" id="passengerPhone" placeholder="e.g., 17XXXXXX" />
           </div>
         </div>
@@ -770,11 +788,24 @@
 
         <div class="payment-box">
           <h3>Transfer payment before booking</h3>
-          <p class="payment-account">Account number: <strong>777815698</strong></p>
-          <p class="payment-warning">Transfer the full fare shown above. This website cannot check bank transfers; tickets are issued based on your confirmation and payment is not automatically verified.</p>
+          <p class="payment-account">Receiving bank: <strong>Tashi Bank</strong><br>Account number: <strong>777815698</strong></p>
+          <div class="field" style="margin-bottom:12px">
+            <label for="transferBank">Bank app used to transfer</label>
+            <select id="transferBank">
+              <option value="">Choose a bank</option>
+              <option value="Bank of Bhutan">Bank of Bhutan</option>
+              <option value="Bhutan National Bank">Bhutan National Bank</option>
+              <option value="Tashi Bank">Tashi Bank</option>
+            </select>
+          </div>
+          <p class="payment-warning">Transfer the full fare shown above to this Tashi Bank account. Entering a phone number or selecting a bank does not let this website detect your bank account or verify payment. Contact us if you need help or after transferring.</p>
+          <div class="payment-contacts" aria-label="Contact numbers">
+            <a href="tel:17609197">Call 17609197</a>
+            <a href="tel:17913575">Call 17913575</a>
+          </div>
           <label class="payment-confirmation" for="paymentConfirmed">
             <input type="checkbox" id="paymentConfirmed" />
-            <span>I have transferred the full fare to this account. I understand this is self-reported and may be checked separately.</span>
+            <span>I have transferred the full fare to the account above. I understand this confirmation is self-reported and payment must be checked separately.</span>
           </label>
         </div>
 
@@ -831,13 +862,14 @@
                 <th>Route</th>
                 <th>Bus</th>
                 <th>Travel Date</th>
+                <th>Transfer App</th>
                 <th>Seats</th>
                 <th class="number">Fare</th>
                 <th class="center">Action</th>
               </tr>
             </thead>
             <tbody id="adminTableBody">
-              <tr><td colspan="9" class="empty-row">Loading bookings...</td></tr>
+              <tr><td colspan="10" class="empty-row">Loading bookings...</td></tr>
             </tbody>
           </table>
         </div>
@@ -1076,6 +1108,13 @@
         status.textContent = "Please select at least one seat.";
         return;
       }
+      const transferBank = document.getElementById("transferBank").value;
+      if (!transferBank) {
+        status.style.color = "#dc2626";
+        status.textContent = "Choose which bank app you used to transfer the fare.";
+        document.getElementById("transferBank").focus();
+        return;
+      }
       if (!document.getElementById("paymentConfirmed").checked) {
         status.style.color = "#dc2626";
         status.textContent = "Please transfer the full fare to account 777815698, then confirm the transfer.";
@@ -1096,6 +1135,7 @@
         travelDate,
         seats: [...selectedSeats],
         fare,
+        transferBank,
         paymentStatus: "self-reported"
       });
       saveBookings();
@@ -1109,7 +1149,9 @@
           Route: ${route.from} → ${route.to}<br>
           Travel Date: ${travelDate}<br>
           Seats: ${confirmedSeats.map((seat) => String(seat).padStart(2, "0")).join(", ")}<br>
-          Payment: Passenger confirmed transfer (not automatically verified)<br>
+          Transfer app: ${escapeHtml(transferBank)}<br>
+          Payment: Passenger-reported; verification required<br>
+          Contact: 17609197 / 17913575<br>
           Total: <strong>Nu. ${fare}</strong>
         </div>`;
       confirmedSeats.forEach((seatNumber) => {
@@ -1180,7 +1222,7 @@
       document.getElementById("totalRevenue").textContent = `Nu. ${fareTotal}`;
 
       if (!filtered.length) {
-        body.innerHTML = `<tr><td colspan="9" class="empty-row">No bookings found.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="10" class="empty-row">No bookings found.</td></tr>`;
         return;
       }
 
@@ -1192,6 +1234,7 @@
           <td>${escapeHtml(booking.route)}</td>
           <td>${escapeHtml(booking.bus)}</td>
           <td>${escapeHtml(booking.travelDate)}</td>
+          <td>${escapeHtml(booking.transferBank || "Not recorded")}</td>
           <td>${booking.seats.map((seat) => String(seat).padStart(2, "0")).join(", ")}</td>
           <td class="number"><strong>Nu. ${booking.fare}</strong></td>
           <td class="center">
