@@ -459,6 +459,67 @@
       margin: 0;
     }
 
+    .payment-proof-input {
+      width: 100%;
+      margin: 8px 0 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      padding: 8px;
+      font-size: 12px;
+    }
+
+    .payment-status {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .payment-status.pending {
+      background: #fff7ed;
+      color: #c2410c;
+    }
+
+    .payment-status.verified {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .payment-status.rejected {
+      background: #ffe4e6;
+      color: #be123c;
+    }
+
+    .action-button,
+    .proof-button {
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .action-button {
+      border: 1px solid #bbf7d0;
+      background: #f0fdf4;
+      color: #166534;
+    }
+
+    .reject-button {
+      border: 1px solid #fecaca;
+      background: #fff1f2;
+      color: #be123c;
+    }
+
+    .proof-button {
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
     .primary {
       width: 100%;
       height: 52px;
@@ -555,7 +616,7 @@
 
     .admin-filters {
       display: grid;
-      grid-template-columns: 1.2fr 1fr 1fr auto;
+      grid-template-columns: 1.2fr 1fr 1fr 1fr auto;
       gap: 12px;
       align-items: end;
       padding: 16px;
@@ -586,7 +647,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 980px;
+      min-width: 1180px;
       font-size: 13px;
     }
 
@@ -798,18 +859,22 @@
               <option value="Tashi Bank">Tashi Bank</option>
             </select>
           </div>
-          <p class="payment-warning">Transfer the full fare shown above to this Tashi Bank account. Entering a phone number or selecting a bank does not let this website detect your bank account or verify payment. Contact us if you need help or after transferring.</p>
+          <div class="field" style="margin-bottom:12px">
+            <label for="transactionReference">Bank transaction/reference number</label>
+            <input id="transactionReference" type="text" maxlength="100" autocomplete="off" placeholder="Enter the reference from the bank app" />
+          </div>
+          <div class="field" style="margin-bottom:12px">
+            <label for="paymentProof">Payment screenshot or receipt</label>
+            <input class="payment-proof-input" id="paymentProof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" />
+          </div>
+          <p class="payment-warning">Transfer the full fare shown above to this Tashi Bank account. A valid booking requires a transaction reference and proof. Staff must verify it against the bank statement before the booking is marked paid.</p>
           <div class="payment-contacts" aria-label="Contact numbers">
             <a href="tel:17609197">Call 17609197</a>
             <a href="tel:17913575">Call 17913575</a>
           </div>
-          <label class="payment-confirmation" for="paymentConfirmed">
-            <input type="checkbox" id="paymentConfirmed" />
-            <span>I have transferred the full fare to the account above. I understand this confirmation is self-reported and payment must be checked separately.</span>
-          </label>
         </div>
 
-        <button class="primary" type="button" onclick="confirmBooking()">Confirm Payment &amp; Generate E-Ticket</button>
+        <button class="primary" type="button" onclick="confirmBooking()">Submit Booking for Payment Verification</button>
         <div class="status" id="syncStatus"></div>
         <div class="ticket" id="ticketBox"></div>
         </aside>
@@ -846,6 +911,15 @@
           <label for="adminDateFilter">Travel date</label>
           <input id="adminDateFilter" type="date" onchange="renderAdminTable()" />
         </div>
+        <div class="field">
+          <label for="adminPaymentFilter">Payment status</label>
+          <select id="adminPaymentFilter" onchange="renderAdminTable()">
+            <option value="">All payment statuses</option>
+            <option value="pending_verification">Pending verification</option>
+            <option value="verified">Verified paid</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
         <div>
           <button type="button" onclick="clearAdminFilters()" class="clear-filters">Clear Filters</button>
         </div>
@@ -863,13 +937,15 @@
                 <th>Bus</th>
                 <th>Travel Date</th>
                 <th>Transfer App</th>
+                <th>Transaction Ref</th>
+                <th>Payment</th>
                 <th>Seats</th>
                 <th class="number">Fare</th>
                 <th class="center">Action</th>
               </tr>
             </thead>
             <tbody id="adminTableBody">
-              <tr><td colspan="10" class="empty-row">Loading bookings...</td></tr>
+              <tr><td colspan="12" class="empty-row">Loading bookings...</td></tr>
             </tbody>
           </table>
         </div>
@@ -1010,7 +1086,8 @@
 
     function renderSeats() {
       selectedSeats = [];
-      document.getElementById("paymentConfirmed").checked = false;
+      document.getElementById("transactionReference").value = "";
+      document.getElementById("paymentProof").value = "";
       const route = routes.find((item) => item.id === routeSelect.value);
       document.getElementById("fromCity").textContent = route.from;
       document.getElementById("toCity").textContent = route.to;
@@ -1048,7 +1125,6 @@
     }
 
     function toggleSeat(index, seatElement) {
-      document.getElementById("paymentConfirmed").checked = false;
       const seatIndex = selectedSeats.indexOf(index);
       if (seatIndex >= 0) {
         selectedSeats.splice(seatIndex, 1);
@@ -1077,7 +1153,7 @@
         `Nu. ${route ? route.fare * selectedSeats.length : 0}`;
     }
 
-    function confirmBooking() {
+    async function confirmBooking() {
       const name = document.getElementById("passengerName").value.trim();
       const phone = document.getElementById("passengerPhone").value.trim();
       const status = document.getElementById("syncStatus");
@@ -1115,10 +1191,36 @@
         document.getElementById("transferBank").focus();
         return;
       }
-      if (!document.getElementById("paymentConfirmed").checked) {
+      const transactionReference = document.getElementById("transactionReference").value.trim();
+      if (!transactionReference) {
         status.style.color = "#dc2626";
-        status.textContent = "Please transfer the full fare to account 777815698, then confirm the transfer.";
-        document.getElementById("paymentConfirmed").focus();
+        status.textContent = "Enter the bank transaction/reference number.";
+        document.getElementById("transactionReference").focus();
+        return;
+      }
+      const proofInput = document.getElementById("paymentProof");
+      const proofFile = proofInput.files[0];
+      if (!proofFile) {
+        status.style.color = "#dc2626";
+        status.textContent = "Attach a screenshot or receipt for staff verification.";
+        proofInput.focus();
+        return;
+      }
+      if (proofFile.size > 2 * 1024 * 1024) {
+        status.style.color = "#dc2626";
+        status.textContent = "The payment proof must be 2 MB or smaller.";
+        proofInput.focus();
+        return;
+      }
+
+      status.style.color = "#475569";
+      status.textContent = "Submitting booking...";
+      let proofDataUrl = "";
+      try {
+        proofDataUrl = await readFileAsDataUrl(proofFile);
+      } catch {
+        status.style.color = "#dc2626";
+        status.textContent = "Could not read the payment proof. Please choose the file again.";
         return;
       }
 
@@ -1136,21 +1238,31 @@
         seats: [...selectedSeats],
         fare,
         transferBank,
-        paymentStatus: "self-reported"
+        transactionReference,
+        proofFilename: proofFile.name,
+        proofDataUrl,
+        paymentStatus: "pending_verification",
+        submittedAt: new Date().toISOString()
       });
-      saveBookings();
+      if (!saveBookings()) {
+        bookings.shift();
+        status.style.color = "#dc2626";
+        status.textContent = "The booking could not be saved in this browser. Use a smaller proof or enable local storage.";
+        return;
+      }
       const confirmedSeats = [...selectedSeats];
-      status.style.color = "#166534";
-      status.textContent = "Booking confirmed";
+      status.style.color = "#c2410c";
+      status.textContent = "Booking submitted - payment verification pending";
       ticketBox.innerHTML = `
         <div class="ticket-inner">
-          <strong>E-Ticket ${ticketNumber}</strong><br>
+          <strong>Booking ${ticketNumber} - Verification Pending</strong><br>
           Passenger: ${escapeHtml(name)}<br>
           Route: ${route.from} → ${route.to}<br>
           Travel Date: ${travelDate}<br>
           Seats: ${confirmedSeats.map((seat) => String(seat).padStart(2, "0")).join(", ")}<br>
           Transfer app: ${escapeHtml(transferBank)}<br>
-          Payment: Passenger-reported; verification required<br>
+          Transaction reference: ${escapeHtml(transactionReference)}<br>
+          Payment: Pending staff verification<br>
           Contact: 17609197 / 17913575<br>
           Total: <strong>Nu. ${fare}</strong>
         </div>`;
@@ -1170,14 +1282,25 @@
 
     function loadBookings() {
       try {
-        return JSON.parse(localStorage.getItem("pemaJamtshoBookings")) || [];
+        const storedBookings = JSON.parse(localStorage.getItem("pemaJamtshoBookings")) || [];
+        return storedBookings.map((booking) => ({
+          ...booking,
+          paymentStatus: booking.paymentStatus === "self-reported"
+            ? "pending_verification"
+            : (booking.paymentStatus || "pending_verification")
+        }));
       } catch {
         return [];
       }
     }
 
     function saveBookings() {
-      localStorage.setItem("pemaJamtshoBookings", JSON.stringify(bookings));
+      try {
+        localStorage.setItem("pemaJamtshoBookings", JSON.stringify(bookings));
+        return true;
+      } catch {
+        return false;
+      }
     }
 
     function showAdmin() {
@@ -1196,6 +1319,7 @@
       document.getElementById("adminSearch").value = "";
       document.getElementById("adminRouteFilter").value = "";
       document.getElementById("adminDateFilter").value = "";
+      document.getElementById("adminPaymentFilter").value = "";
       renderAdminTable();
     }
 
@@ -1203,26 +1327,31 @@
       const search = document.getElementById("adminSearch").value.trim().toLowerCase();
       const routeId = document.getElementById("adminRouteFilter").value;
       const travelDate = document.getElementById("adminDateFilter").value;
+      const paymentStatus = document.getElementById("adminPaymentFilter").value;
       const body = document.getElementById("adminTableBody");
 
       const filtered = bookings.filter((booking) => {
         const matchesSearch = !search ||
           booking.reference.toLowerCase().includes(search) ||
           booking.passenger.toLowerCase().includes(search) ||
-          booking.phone.includes(search);
+          booking.phone.includes(search) ||
+          (booking.transactionReference || "").toLowerCase().includes(search);
         const matchesRoute = !routeId || booking.routeId === routeId;
         const matchesDate = !travelDate || booking.travelDate === travelDate;
-        return matchesSearch && matchesRoute && matchesDate;
+        const matchesPayment = !paymentStatus || (booking.paymentStatus || "pending_verification") === paymentStatus;
+        return matchesSearch && matchesRoute && matchesDate && matchesPayment;
       });
 
       const seatCountTotal = filtered.reduce((sum, booking) => sum + booking.seats.length, 0);
-      const fareTotal = filtered.reduce((sum, booking) => sum + booking.fare, 0);
+      const fareTotal = filtered
+        .filter((booking) => booking.paymentStatus === "verified")
+        .reduce((sum, booking) => sum + booking.fare, 0);
       document.getElementById("totalBookings").textContent = filtered.length;
       document.getElementById("totalSeats").textContent = seatCountTotal;
-      document.getElementById("totalRevenue").textContent = `Nu. ${fareTotal}`;
+      document.getElementById("totalRevenue").textContent = `Verified Nu. ${fareTotal}`;
 
       if (!filtered.length) {
-        body.innerHTML = `<tr><td colspan="10" class="empty-row">No bookings found.</td></tr>`;
+        body.innerHTML = `<tr><td colspan="12" class="empty-row">No bookings found.</td></tr>`;
         return;
       }
 
@@ -1235,9 +1364,20 @@
           <td>${escapeHtml(booking.bus)}</td>
           <td>${escapeHtml(booking.travelDate)}</td>
           <td>${escapeHtml(booking.transferBank || "Not recorded")}</td>
+          <td>${escapeHtml(booking.transactionReference || "Not recorded")}</td>
+          <td>
+            ${renderPaymentStatus(booking)}
+            ${booking.proofDataUrl
+              ? `<br><button type="button" class="proof-button" style="margin-top:7px" onclick="openPaymentProof('${escapeHtml(booking.reference)}')">View proof</button>`
+              : "<br>No proof"}
+          </td>
           <td>${booking.seats.map((seat) => String(seat).padStart(2, "0")).join(", ")}</td>
           <td class="number"><strong>Nu. ${booking.fare}</strong></td>
           <td class="center">
+            ${booking.paymentStatus === "pending_verification"
+              ? `<button type="button" class="action-button" onclick="verifyPayment('${escapeHtml(booking.reference)}')">Verify Paid</button>
+                 <button type="button" class="action-button reject-button" style="margin-top:6px" onclick="rejectPayment('${escapeHtml(booking.reference)}')">Reject</button><br>`
+              : ""}
             <button type="button" class="cancel-button" onclick="openDeleteModal('${escapeHtml(booking.reference)}')">Cancel</button>
           </td>
         </tr>
@@ -1265,6 +1405,62 @@
       saveBookings();
       closeDeleteModal();
       renderAdminTable();
+    }
+
+    function renderPaymentStatus(booking) {
+      const status = booking.paymentStatus || "pending_verification";
+      const labels = {
+        pending_verification: "Pending verification",
+        verified: "Verified paid",
+        rejected: "Rejected"
+      };
+      return `<span class="payment-status ${status === "pending_verification" ? "pending" : status}">${labels[status]}</span>`;
+    }
+
+    function verifyPayment(reference) {
+      const booking = bookings.find((item) => item.reference === reference);
+      if (!booking) return;
+      if (!window.confirm(`Verify payment for ${booking.passenger} (${booking.reference}) from bank transaction ${booking.transactionReference}?`)) return;
+      booking.paymentStatus = "verified";
+      booking.verifiedAt = new Date().toISOString();
+      saveBookings();
+      renderAdminTable();
+      renderSeats();
+    }
+
+    function rejectPayment(reference) {
+      const booking = bookings.find((item) => item.reference === reference);
+      if (!booking) return;
+      if (!window.confirm(`Reject payment evidence for ${booking.passenger} (${booking.reference})? The booking remains recorded but will not be marked paid.`)) return;
+      booking.paymentStatus = "rejected";
+      booking.rejectedAt = new Date().toISOString();
+      saveBookings();
+      renderAdminTable();
+      renderSeats();
+    }
+
+    function openPaymentProof(reference) {
+      const booking = bookings.find((item) => item.reference === reference);
+      if (!booking || !booking.proofDataUrl) return;
+      const proofWindow = window.open();
+      if (!proofWindow) {
+        window.alert("Allow pop-ups to view the payment proof.");
+        return;
+      }
+      if (booking.proofDataUrl.startsWith("data:application/pdf")) {
+        proofWindow.location.href = booking.proofDataUrl;
+      } else {
+        proofWindow.document.write(`<title>Payment proof - ${escapeHtml(booking.reference)}</title><img src="${booking.proofDataUrl}" style="max-width:100%;height:auto" alt="Payment proof">`);
+      }
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
     }
 
     function escapeHtml(value) {
