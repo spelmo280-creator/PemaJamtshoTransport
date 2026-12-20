@@ -169,6 +169,50 @@
       margin-bottom: 22px;
     }
 
+    .available-services {
+      margin: -6px 0 22px;
+      padding: 14px;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      background: #f8fbff;
+    }
+
+    .available-services-title {
+      margin-bottom: 10px;
+      color: #1e293b;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .service-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .service-button {
+      border: 1px solid #bfdbfe;
+      border-radius: 9px;
+      background: #fff;
+      color: #1d4ed8;
+      padding: 9px 11px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .service-button:hover {
+      border-color: #60a5fa;
+      background: #eff6ff;
+    }
+
+    .service-empty {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
     .field {
       display: flex;
       flex-direction: column;
@@ -628,6 +672,10 @@
           </div>
           <div class="off-notice" id="offNotice"></div>
         </div>
+        <div class="available-services">
+          <div class="available-services-title" id="availableServicesTitle">Available bus services</div>
+          <div class="service-list" id="availableServices"></div>
+        </div>
 
         <h2 class="section-heading"><span class="step">2</span> Passenger information</h2>
         <div class="field-grid">
@@ -821,31 +869,58 @@
 
       const day = date.toLocaleDateString("en-US", { weekday: "long" });
 
-      if (route.id === "samdrup-jongkhar-rangjung" || route.id === "samdrup-jongkhar-mongar" ||
-          route.id === "samdrup-jongkhar-t-kangse" || route.id === "samdrup-jongkhar-t-gang") {
-        if (route.id.startsWith("samdrup-jongkhar-rangjung")) {
-          return ["Saturday", "Monday", "Wednesday"].includes(day)
-            ? { available: true, message: "" }
-            : { available: false, message: `Samdrup Jongkhar → Rangjung is off on ${day}.` };
-        }
-        return ["Sunday", "Tuesday", "Thursday"].includes(day)
-          ? { available: true, message: "" }
-          : { available: false, message: `${route.from} → ${route.to} is not scheduled on ${day}.` };
-      }
+      const schedules = {
+        "samdrup-jongkhar-t-kangse": ["Sunday", "Tuesday", "Thursday", "Friday"],
+        "t-kangse-samdrup-jongkhar": ["Monday", "Wednesday"],
+        "samdrup-jongkhar-mongar": ["Sunday", "Tuesday", "Thursday"],
+        "mongar-samdrup-jongkhar": ["Monday", "Wednesday", "Friday"],
+        "samdrup-jongkhar-rangjung": ["Saturday", "Monday", "Wednesday"],
+        "rangjung-samdrup-jongkhar": ["Sunday", "Tuesday", "Thursday"]
+      };
 
-      if (route.id === "rangjung-samdrup-jongkhar" || route.id === "mongar-samdrup-jongkhar" ||
-          route.id === "t-kangse-samdrup-jongkhar" || route.id === "t-gang-samdrup-jongkhar") {
-        if (route.id === "rangjung-samdrup-jongkhar") {
-          return ["Sunday", "Tuesday", "Thursday"].includes(day)
-            ? { available: true, message: "" }
-            : { available: false, message: `Rangjung → Samdrup Jongkhar is off on ${day}.` };
-        }
-        return ["Monday", "Wednesday", "Friday"].includes(day)
+      if (schedules[route.id]) {
+        return schedules[route.id].includes(day)
           ? { available: true, message: "" }
-          : { available: false, message: `${route.from} → ${route.to} is not scheduled on ${day}.` };
+          : { available: false, message: `${route.from} → ${route.to} is off on ${day}.` };
       }
 
       return { available: true, message: "" };
+    }
+
+    function selectAvailableService(routeId) {
+      routeSelect.value = routeId;
+      renderSeats();
+    }
+
+    function renderAvailableServices() {
+      const date = travelDateInput.value;
+      const day = date
+        ? new Date(`${date}T12:00:00`).toLocaleDateString("en-US", { weekday: "long" })
+        : "";
+      const container = document.getElementById("availableServices");
+      const title = document.getElementById("availableServicesTitle");
+      title.textContent = day ? `Available bus services · ${day}` : "Available bus services";
+
+      const scheduledRouteIds = [
+        "samdrup-jongkhar-t-kangse",
+        "t-kangse-samdrup-jongkhar",
+        "samdrup-jongkhar-mongar",
+        "mongar-samdrup-jongkhar",
+        "samdrup-jongkhar-rangjung",
+        "rangjung-samdrup-jongkhar"
+      ];
+      const available = routes.filter((route) =>
+        scheduledRouteIds.includes(route.id) &&
+        getTravelStatus(route, date).available
+      );
+
+      container.innerHTML = available.length
+        ? available.map((route) =>
+            `<button type="button" class="service-button" onclick="selectAvailableService('${route.id}')">
+              ${escapeHtml(route.from)} → ${escapeHtml(route.to)} · Nu. ${route.fare}
+            </button>`
+          ).join("")
+        : '<span class="service-empty">No T/Yangtse, Mongar or Rangjung service on this day.</span>';
     }
 
     function renderSeats() {
@@ -856,6 +931,7 @@
       const status = getTravelStatus(route, travelDateInput.value);
       document.getElementById("offNotice").textContent =
         status.available ? route.off : status.message;
+      renderAvailableServices();
       document.getElementById("ticketBox").innerHTML = "";
       document.getElementById("syncStatus").textContent = "";
 
