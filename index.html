@@ -961,12 +961,12 @@
         </div>
         <div>
           <h3 id="deleteModalTitle" style="margin:0;font-size:16px;color:#0f172a">Cancel Booking?</h3>
-          <p id="deleteModalText" style="margin:5px 0 0;font-size:12px;color:#64748b">This will remove the booking and free up the reserved seats immediately.</p>
+          <p id="deleteModalText" style="margin:5px 0 0;font-size:12px;color:#64748b">This will cancel the booking, free up the seats, and open a pre-filled SMS draft. Review it and tap Send to notify the customer.</p>
         </div>
       </div>
       <div class="modal-actions">
         <button type="button" class="keep-button" onclick="closeDeleteModal()">Keep Booking</button>
-        <button type="button" id="confirmDeleteBtn" class="confirm-delete" onclick="executeDeleteBooking()">Yes, Cancel</button>
+        <button type="button" id="confirmDeleteBtn" class="confirm-delete" onclick="executeDeleteBooking()">Cancel &amp; Prepare SMS</button>
       </div>
     </div>
   </div>
@@ -1389,7 +1389,7 @@
       const booking = bookings.find((item) => item.reference === reference);
       if (booking) {
         document.getElementById("deleteModalText").textContent =
-          `This will cancel ${booking.passenger}'s booking (${booking.reference}) and free seats ${booking.seats.join(", ")}.`;
+          `This will cancel ${booking.passenger}'s booking (${booking.reference}), free seats ${booking.seats.join(", ")}, and open a pre-filled SMS draft. Review it and tap Send to notify the customer.`;
       }
       document.getElementById("deleteModal").classList.add("open");
     }
@@ -1401,10 +1401,37 @@
 
     function executeDeleteBooking() {
       if (!pendingDeleteReference) return;
+      const cancelledBooking = bookings.find((booking) => booking.reference === pendingDeleteReference);
+      if (!cancelledBooking) return;
+
+      const previousBookings = bookings;
       bookings = bookings.filter((booking) => booking.reference !== pendingDeleteReference);
-      saveBookings();
+      if (!saveBookings()) {
+        bookings = previousBookings;
+        window.alert("The booking could not be cancelled because it could not be saved. Please try again.");
+        return;
+      }
+
       closeDeleteModal();
       renderAdminTable();
+      renderSeats();
+
+      const message = [
+        `Hello ${cancelledBooking.passenger}, your Pema Jamtsho Transport booking has been cancelled.`,
+        `Reference: ${cancelledBooking.reference}`,
+        `Route: ${cancelledBooking.route}`,
+        `Travel date: ${cancelledBooking.travelDate}`,
+        `Seats: ${cancelledBooking.seats.join(", ")}.`,
+        "For help, call 17609197 or 17913575."
+      ].join("\n");
+      const phone = (cancelledBooking.phone || "").replace(/[^\d+]/g, "");
+      if (!phone) {
+        window.alert("Booking cancelled, but no customer phone number was saved. Please contact them manually.");
+        return;
+      }
+
+      const smsSeparator = /iPad|iPhone|iPod/i.test(navigator.userAgent) ? "&" : "?";
+      window.location.href = `sms:${phone}${smsSeparator}body=${encodeURIComponent(message)}`;
     }
 
     function renderPaymentStatus(booking) {
