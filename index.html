@@ -977,16 +977,16 @@
       { id: "samdrup-jongkhar-gelephu", from: "Samdrup Jongkhar", to: "Gelephu", fare: 535, off: "No seats booked" },
       { id: "phuentsholing-bangtar", from: "Phuentsholing", to: "Bangtar", fare: 930, off: "No seats booked" },
       { id: "bangtar-phuentsholing", from: "Bangtar", to: "Phuentsholing", fare: 780, off: "No seats booked" },
-      { id: "samdrup-jongkhar-t-kangse", from: "Samdrup Jongkhar", to: "T/Kangse", fare: 473, off: "No seats booked" },
-      { id: "t-kangse-samdrup-jongkhar", from: "T/Kangse", to: "Samdrup Jongkhar", fare: 473, off: "No seats booked" },
+      { id: "samdrup-jongkhar-t-kangse", from: "Samdrup Jongkhar", to: "Trashiyantse", fare: 473, off: "No seats booked" },
+      { id: "t-kangse-samdrup-jongkhar", from: "Trashiyantse", to: "Samdrup Jongkhar", fare: 473, off: "No seats booked" },
       { id: "rangjung-samdrup-jongkhar", from: "Rangjung", to: "Samdrup Jongkhar", fare: 448, off: "No seats booked" },
       { id: "samdrup-jongkhar-rangjung", from: "Samdrup Jongkhar", to: "Rangjung", fare: 448, off: "No seats booked" },
       { id: "mongar-samdrup-jongkhar", from: "Mongar", to: "Samdrup Jongkhar", fare: 551, off: "No seats booked" },
       { id: "samdrup-jongkhar-mongar", from: "Samdrup Jongkhar", to: "Mongar", fare: 551, off: "No seats booked" },
       { id: "samdrup-jongkhar-bangtar", from: "Samdrup Jongkhar", to: "Bangtar", fare: 231, off: "No seats booked" },
       { id: "bangtar-gelephu", from: "Bangtar", to: "Gelephu", fare: 790, off: "No seats booked" },
-      { id: "samdrup-jongkhar-t-gang", from: "Samdrup Jongkhar", to: "T/Gang", fare: 400, off: "No seats booked" },
-      { id: "t-gang-samdrup-jongkhar", from: "T/Gang", to: "Samdrup Jongkhar", fare: 400, off: "No seats booked" }
+      { id: "samdrup-jongkhar-t-gang", from: "Samdrup Jongkhar", to: "Trashigang", fare: 400, off: "No seats booked" },
+      { id: "t-gang-samdrup-jongkhar", from: "Trashigang", to: "Samdrup Jongkhar", fare: 400, off: "No seats booked" }
     ];
 
     const seatCount = 32;
@@ -1081,7 +1081,7 @@
               ${escapeHtml(route.from)} → ${escapeHtml(route.to)} · Nu. ${route.fare}
             </button>`
           ).join("")
-        : '<span class="service-empty">No T/Yangtse, Mongar or Rangjung service on this day.</span>';
+        : '<span class="service-empty">No Trashiyantse, Mongar or Rangjung service on this day.</span>';
     }
 
     function renderSeats() {
